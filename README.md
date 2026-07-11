@@ -4,6 +4,16 @@
 с алёртингом в Telegram. Вся конфигурация — файлами (infrastructure as code):
 стенд поднимается одной командой без единого клика в UI.
 
+![Дашборд Node Exporter Full](photos/Screenshot_1.png)
+
+<details>
+<summary>Ещё скриншоты: внутренние метрики экспортера, сетевые сокеты</summary>
+
+![Метрики node_exporter](photos/Screenshot_2.png)
+![Network Sockstat](photos/Screenshot_3.png)
+
+</details>
+
 ## Архитектура
 
 ```
