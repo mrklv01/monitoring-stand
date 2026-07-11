@@ -1,0 +1,47 @@
+groups:
+  - name: server-health
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Таргет {{ $labels.job }} не отвечает"
+          description: "Prometheus не может собрать метрики с {{ $labels.instance }} уже минуту."
+
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"} < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Диск почти заполнен"
+          description: "На / осталось {{ $value | humanizePercentage }} свободного места."
+
+      - alert: HighMemoryUsage
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Память почти закончилась"
+          description: "Использовано больше 90% RAM в течение 5 минут."
+
+      - alert: HighCpuPressure
+        expr: rate(node_pressure_cpu_waiting_seconds_total[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Процессы ждут CPU"
+          description: "Больше половины времени процессы стоят в очереди за процессором (PSI)."
+
+      - alert: SwapHeavyUse
+        expr: (node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes) / node_memory_SwapTotal_bytes > 0.75
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Своп занят на 75%+"
+          description: "Серверу не хватает RAM, активно используется своп."

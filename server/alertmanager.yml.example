@@ -1,0 +1,26 @@
+# Скопируй в alertmanager.yml и впиши токен своего бота и свой chat_id:
+#   cp alertmanager.yml.example alertmanager.yml
+# Токен выдаёт @BotFather; chat_id смотри в ответе
+#   curl https://api.telegram.org/bot<ТОКЕН>/getUpdates  (сначала напиши боту)
+
+route:
+  receiver: 'default'
+  group_by: ['alertname', 'instance']
+  group_wait: 30s        # подождать 30с — вдруг рядом сработают ещё алёрты, слать одним сообщением
+  group_interval: 5m     # новые алёрты в уже открытой группе — не чаще раза в 5 минут
+  repeat_interval: 4h    # напоминать о негаснущем алёрте каждые 4 часа
+
+receivers:
+  - name: 'default'
+    telegram_configs:
+      - bot_token: 'ТОКЕН_ОТ_BOTFATHER'
+        chat_id: 0   # твой chat_id, число без кавычек
+        parse_mode: 'HTML'
+        message: |-
+          {{ if eq .Status "firing" }}🔥 <b>ПРОБЛЕМА</b>{{ else }}✅ <b>РАЗРЕШИЛОСЬ</b>{{ end }}
+          {{- range .Alerts }}
+          <b>{{ .Labels.alertname }}</b> — {{ .Labels.severity }}
+          {{ .Annotations.summary }}
+          <i>{{ .Annotations.description }}</i>
+          💻 {{ .Labels.instance }}
+          {{- end }}
