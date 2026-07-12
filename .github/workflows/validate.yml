@@ -1,0 +1,37 @@
+name: Validate configs
+
+on: [push, pull_request]     # когда запускать: на каждый push и pull request
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest   # виртуалка, на которой всё выполнится
+    steps:
+      - uses: actions/checkout@v4   # готовый шаг: скачать репозиторий на виртуалку
+
+      - name: Prometheus config (Windows stand)
+        run: |
+          docker run --rm -v $PWD/prometheus.yml:/etc/prometheus/prometheus.yml \
+            --entrypoint promtool prom/prometheus check config /etc/prometheus/prometheus.yml
+
+      - name: Prometheus config + alert rules (server)
+        run: |
+          docker run --rm \
+            -v $PWD/server/prometheus.yml:/etc/prometheus/prometheus.yml \
+            -v $PWD/server/alerts.yml:/etc/prometheus/alerts.yml \
+            --entrypoint promtool prom/prometheus check config /etc/prometheus/prometheus.yml
+
+      - name: Alertmanager config
+        run: |
+          docker run --rm -v $PWD/server/alertmanager.yml.example:/am.yml \
+            --entrypoint amtool prom/alertmanager check-config /am.yml
+
+      - name: Grafana dashboards are valid JSON
+        run: |
+          for f in grafana/dashboards/*.json server/grafana/dashboards/*.json; do
+            jq empty "$f" && echo "OK: $f"
+          done
+
+      - name: docker-compose syntax
+        run: |
+          docker compose -f docker-compose.yml config -q
+          GRAFANA_PASSWORD=dummy docker compose -f server/docker-compose.yml config -q
