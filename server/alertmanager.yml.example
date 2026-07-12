@@ -14,7 +14,7 @@ receivers:
   - name: 'default'
     telegram_configs:
       - bot_token: 'ТОКЕН_ОТ_BOTFATHER'
-        chat_id: 0   # твой chat_id, число без кавычек
+        chat_id: 123456789   # замени на свой chat_id, число без кавычек
         parse_mode: 'HTML'
         message: |-
           {{ if eq .Status "firing" }}🔥 <b>ПРОБЛЕМА</b>{{ else }}✅ <b>РАЗРЕШИЛОСЬ</b>{{ end }}
