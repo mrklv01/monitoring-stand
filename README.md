@@ -1,5 +1,7 @@
 # Monitoring Stand: Prometheus + Grafana + Alertmanager
 
+![CI](https://github.com/mrklv01/monitoring-stand/actions/workflows/validate.yml/badge.svg)
+
 Стенд мониторинга в двух вариантах: локально на **Windows** и на **Linux VPS**,
 с алёртингом в Telegram. Вся конфигурация — файлами (infrastructure as code):
 стенд поднимается одной командой без единого клика в UI.
@@ -51,6 +53,7 @@ Prometheus (:9090) и Alertmanager (:9093) слушают только `127.0.0.
 | `server/alerts.yml` | правила алёртов |
 | `server/alertmanager.yml.example` | доставка в Telegram с HTML-шаблоном сообщений |
 | `grafana/provisioning/` | datasource и дашборды как код — Grafana поднимается уже настроенной |
+| `.github/workflows/validate.yml` | CI: валидация всех конфигов на каждый push |
 
 Дашборды: [Windows Exporter Dashboard (14694)](https://grafana.com/grafana/dashboards/14694)
 — адаптирован под актуальные имена метрик windows_exporter и вычищен от
@@ -130,3 +133,6 @@ docker exec alertmanager amtool alert add TestAlert severity=warning \
   конфиги валидируются `promtool`/`amtool` **до** перезапуска.
 - **Секреты не в git**: `.env` и `alertmanager.yml` в `.gitignore`, в репозитории
   только `.example`-шаблоны.
+- **CI проверяет конфиги до деплоя**: GitHub Actions гоняет `promtool check config`,
+  `amtool check-config`, валидацию JSON дашбордов и синтаксиса compose-файлов
+  на каждый push — кривой конфиг ловится красным крестом, а не упавшим сервисом.
